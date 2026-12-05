@@ -651,7 +651,7 @@ dependencies = [
 
 [[package]]
 name = "devicehealth"
-version = "1.4.5"
+version = "1.4.6"
 dependencies = [
  "anyhow",
  "chrono",
@@ -669,7 +669,7 @@ dependencies = [
 
 [[package]]
 name = "dh-cli"
-version = "1.4.5"
+version = "1.4.6"
 dependencies = [
  "anyhow",
  "dh-core",
@@ -679,7 +679,7 @@ dependencies = [
 
 [[package]]
 name = "dh-core"
-version = "1.4.5"
+version = "1.4.6"
 dependencies = [
  "anyhow",
  "chrono",
