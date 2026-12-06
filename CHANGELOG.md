@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), [Semantic Vers
 
 ---
 
+## [1.4.9] - 2026-12-06
+
+### Changed
+
+Dependency and CI updates merged since v1.4.8, each with green checks:
+
+- fix(deps): sysinfo 0.40 with the API adaptations (#111)
+
+---
+
 ## [1.4.8] - 2026-12-06
 
 ### Changed
