@@ -13,10 +13,10 @@ pub fn build_system_info(sys: &System) -> SystemInfo {
     let cpu_freq = sys.cpus().first()
         .map(|c| c.frequency())
         .unwrap_or(0);
-    let cpu_per_core: Vec<f32> = sys.cpus().iter().map(|c| c.cpu_usage()).collect();
+    let cpu_per_core: Vec<f32> = sys.cpus().iter().map(|c| c.usage()).collect();
 
     SystemInfo {
-        os_name: System::name().unwrap_or_else(|| "Unbekannt".to_string()),
+        os_name: System::name().unwrap_or_else(|_| "Unbekannt".to_string()),
         os_version: System::os_version().unwrap_or_default(),
         hostname: System::host_name().unwrap_or_default(),
         cpu_brand,
@@ -26,8 +26,8 @@ pub fn build_system_info(sys: &System) -> SystemInfo {
         used_memory_bytes: sys.used_memory(),
         swap_total_bytes: sys.total_swap(),
         swap_used_bytes: sys.used_swap(),
-        uptime_seconds: System::uptime(),
-        boot_time: System::boot_time(),
+        uptime_seconds: System::uptime().unwrap_or(0),
+        boot_time: System::boot_time().unwrap_or(0),
         cpu_usage_global: sys.global_cpu_usage(),
         cpu_per_core,
     }
@@ -57,9 +57,9 @@ pub fn build_thermal_info(comp: &sysinfo::Component) -> ThermalInfo {
     }
 }
 
-pub fn build_network_stat(name: &str, data: &NetworkData) -> NetworkStat {
+pub fn build_network_stat(name: &std::ffi::OsStr, data: &NetworkData) -> NetworkStat {
     NetworkStat {
-        interface: name.to_string(),
+        interface: name.to_string_lossy().into_owned(),
         bytes_received: data.total_received(),
         bytes_transmitted: data.total_transmitted(),
         packets_received: data.total_packets_received(),

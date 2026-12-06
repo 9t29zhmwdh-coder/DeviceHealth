@@ -132,7 +132,7 @@ fn classify(name: &str, exe: Option<&str>, foreign_user: bool, lang: Lang) -> Cl
 /// Checks the name first: the PID may meanwhile belong to another program.
 pub fn quit(pid: u32, expected_name: &str) -> Result<(), String> {
     let pid = sysinfo::Pid::from_u32(pid);
-    let mut sys = System::new();
+    let mut sys = System::new().map_err(|e| format!("system information is not available: {e}"))?;
     sys.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
     let process = sys.process(pid).ok_or_else(|| format!("{expected_name} is no longer running"))?;
     if process.name().to_string_lossy() != expected_name {
@@ -276,7 +276,7 @@ mod tests {
     /// oder einen Fehler ausloesen.
     #[test]
     fn sysinfo_meldet_speicher_in_bytes() {
-        let mut system = System::new_all();
+        let mut system = System::new_all().unwrap();
         system.refresh_all();
 
         let gesamt = system.total_memory();
@@ -295,7 +295,7 @@ mod tests {
     /// kein Absturz, sondern eine leere Oberflaeche.
     #[test]
     fn die_prozessliste_ist_nicht_leer() {
-        let mut system = System::new_all();
+        let mut system = System::new_all().unwrap();
         system.refresh_all();
         assert!(!system.processes().is_empty());
     }
