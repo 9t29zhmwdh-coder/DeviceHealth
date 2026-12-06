@@ -30,7 +30,7 @@ pub struct AnalysisResult {
 /// CPU usage is a difference between two readings. A single refresh left every
 /// process at 0 %, so no CPU spike was ever reported.
 fn measured_system() -> System {
-    let mut sys = System::new_all();
+    let mut sys = System::new_all().expect("system information is not available");
     std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL.max(std::time::Duration::from_millis(500)));
     sys.refresh_all();
     sys
@@ -39,18 +39,18 @@ fn measured_system() -> System {
 pub fn run_full_analysis(settings: &AppSettings, lang: Lang) -> AnalysisResult {
     let sys = measured_system();
 
-    let disks = Disks::new_with_refreshed_list();
-    let components = Components::new_with_refreshed_list();
-    let networks = Networks::new_with_refreshed_list();
+    let disks = Disks::new_with_refreshed_list().ok();
+    let components = Components::new_with_refreshed_list().ok();
+    let networks = Networks::new_with_refreshed_list().ok();
 
     let hw_system = hardware::build_system_info(&sys);
-    let hw_disks: Vec<DiskInfo> = disks.list().iter().map(hardware::build_disk_info).collect();
+    let hw_disks: Vec<DiskInfo> = disks.iter().flatten().map(hardware::build_disk_info).collect();
     // Apple Silicon reports some sensors with nonsense such as -9201 °C.
-    let hw_temps: Vec<ThermalInfo> = components.list().iter()
+    let hw_temps: Vec<ThermalInfo> = components.iter().flatten()
         .map(hardware::build_thermal_info)
         .filter(|t| (-40.0..=150.0).contains(&t.temperature_celsius))
         .collect();
-    let hw_network: Vec<NetworkStat> = networks.iter().map(|(name, data)| hardware::build_network_stat(name, data)).collect();
+    let hw_network: Vec<NetworkStat> = networks.iter().flat_map(|n| n.iter()).map(|(name, data)| hardware::build_network_stat(name, data)).collect();
 
     let processes = processes::analyze_processes(&sys, settings, lang);
     let autostart = services::get_autostart_entries();
